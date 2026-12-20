@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["product_id", "product_category"],
+  "properties": {
+    "product_id":       {"type": "string", "pattern": "^P[0-9]{4}$"},
+    "product_category": {"enum": ["sensitivity_toothpaste", "whitening_toothpaste", "kids_oral_care",
+                                  "electric_toothbrush", "mouthwash", "gum_care"]}
+  },
+  "additionalProperties": false
+}

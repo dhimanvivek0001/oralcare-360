@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["purpose", "status", "channel_source"],
+  "properties": {
+    "purpose":        {"enum": ["email", "sms", "app_push"]},
+    "status":         {"enum": ["granted", "withdrawn"]},
+    "channel_source": {"enum": ["web", "app", "crm", "dental_portal"]}
+  },
+  "additionalProperties": false
+}
