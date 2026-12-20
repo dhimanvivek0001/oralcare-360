@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["guide_id", "guide_topic"],
+  "properties": {
+    "guide_id":    {"type": "string", "pattern": "^G[0-9]{3}$"},
+    "guide_topic": {"enum": ["sensitivity", "whitening", "kids", "gum_health"]}
+  },
+  "additionalProperties": false
+}

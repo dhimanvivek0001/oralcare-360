@@ -16,6 +16,12 @@ cases = {
                                            "items": [{"product_id": "P0002", "quantity": 0, "unit_price": 5}]}},
     "consent withdrawn":   {**BASE, "event_name": "consent_updated",
                             "properties": {"purpose": "email", "status": "withdrawn", "channel_source": "app"}},
+    "good guide":          {**BASE, "event_name": "guide_downloaded",
+                            "properties": {"guide_id": "G001", "guide_topic": "sensitivity"}},
+    "wrong guide topic":   {**BASE, "event_name": "guide_downloaded",
+                            "properties": {"guide_id": "G001", "guide_topic": "hair"}},
+    "bad guide id":        {**BASE, "event_name": "guide_downloaded",
+                            "properties": {"guide_id": "guide1", "guide_topic": "kids"}},
     "no identity":         {k: v for k, v in {**BASE, "event_name": "page_viewed",
                             "properties": {}}.items() if k != "anonymous_id"},
 }
