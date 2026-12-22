@@ -6,15 +6,29 @@ Websites and apps POST one JSON event to /events. Every request gets a clear out
 """
 import json
 import os
-import psycopg
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 from validator import validate_event
 
 DB_URL = os.getenv("DATABASE_URL", "postgresql://oralcare:oralcare_dev@localhost:5433/oralcare")
 
-app = FastAPI(title="OralCare 360 Event Collector", version="0.1.0")
+pool: ConnectionPool | None = None      # FIX 2: ready-made DB connections, reused across requests
+
+
+@asynccontextmanager
+async def lifespan(app):
+    global pool
+    pool = ConnectionPool(DB_URL, min_size=2, max_size=10, open=True)   # connect once, at server start
+    pool.wait()
+    yield
+    pool.close()                                                       # disconnect cleanly at shutdown
+
+
+app = FastAPI(title="OralCare 360 Event Collector", version="0.2.0", lifespan=lifespan)
 
 
 def quarantine(cur, event_id, payload, errors):
@@ -25,7 +39,7 @@ def quarantine(cur, event_id, payload, errors):
 @app.get("/health")
 def health():
     """Is the API up, and can it reach the database?"""
-    with psycopg.connect(DB_URL, connect_timeout=3) as conn:
+    with pool.connection(timeout=3) as conn:
         conn.execute("SELECT 1")
     return {"status": "ok", "database": "reachable"}
 
@@ -38,8 +52,12 @@ EXAMPLE = {"event_id": "evt_web001", "event_name": "guide_downloaded", "anonymou
 @app.post("/events", openapi_extra={"requestBody": {"required": True, "content": {
     "application/json": {"schema": {"type": "object"}, "example": EXAMPLE}}}})
 async def collect_event(request: Request):
-    raw = await request.body()
-    with psycopg.connect(DB_URL) as conn, conn.cursor() as cur:
+    raw = await request.body()                     # reading the body is truly async
+    return await run_in_threadpool(process_event, raw)   # FIX 1: blocking DB work runs OFF the event loop
+
+
+def process_event(raw: bytes) -> JSONResponse:
+    with pool.connection() as conn, conn.cursor() as cur:
         # 1) Malformed JSON: still keep it, never drop it silently
         try:
             event = json.loads(raw)
@@ -75,7 +93,7 @@ async def collect_event(request: Request):
 @app.get("/stats")
 def stats():
     """Live counts: where every event went."""
-    with psycopg.connect(DB_URL) as conn:
+    with pool.connection() as conn:
         accepted = conn.execute("SELECT count(*) FROM raw_events").fetchone()[0]
         quarantined = conn.execute("SELECT count(*) FROM quarantine_events").fetchone()[0]
         by_name = conn.execute("SELECT event_name, count(*) FROM raw_events GROUP BY 1 ORDER BY 2 DESC").fetchall()
