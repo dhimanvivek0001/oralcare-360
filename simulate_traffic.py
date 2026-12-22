@@ -65,7 +65,7 @@ def break_event(e: dict) -> dict:
         e["event_name"], e["properties"] = "product_viewed", {"product_id": "P0001", "product_category": "shampoo"}
     else:
         del e["anonymous_id"]
-    e["_fault"] = fault          # unknown field -> also invalid; makes every broken payload unique
+    e["_fault"] = f"{fault}-{RUN}"          # unknown field -> also invalid; makes every broken payload unique
     return e
 
 
@@ -78,7 +78,7 @@ def build_traffic():
         elif r < 0.10:
             traffic.append(("quarantined", json.dumps(break_event(valid_event(n))).encode()))
         elif r < 0.12:
-            traffic.append(("quarantined", f'{{"event_id": "evt_bad{n}", "oops'.encode()))
+            traffic.append(("quarantined", f'{{"event_id": "evt_bad{RUN}n{n}", "oops'.encode()))
         else:
             body = json.dumps(valid_event(n)).encode()
             sent_valid.append(body)
