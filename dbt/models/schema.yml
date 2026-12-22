@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_events
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+
+  - name: identity_map
+    description: Every known identifier and the ONE customer it belongs to.
+    columns:
+      - name: identifier
+        tests: [not_null]
+      - name: identifier_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['user_id', 'email', 'anonymous_id']
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('customers')
+                field: customer_id
+
+  - name: customers
+    description: One row per registered person.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [unique, not_null]
+      - name: home_market
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['IE', 'UK', 'DE']

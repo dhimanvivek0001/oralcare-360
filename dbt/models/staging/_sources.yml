@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: raw_events
+        description: Validated events written by the FastAPI collector (append-only).

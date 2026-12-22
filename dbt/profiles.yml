@@ -1,0 +1,12 @@
+oralcare:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PORT', '5433') | int }}"
+      user: oralcare
+      password: oralcare_dev
+      dbname: oralcare
+      schema: analytics        # dbt builds everything here, separate from the raw tables in "public"
+      threads: 4
