@@ -33,3 +33,10 @@ def test_order_reports_every_problem_at_once():
         "items": [{"product_id": "P0001", "quantity": 0, "unit_price": 5}]})
     problems = validate_event(order)
     assert len(problems) == 2
+
+
+def test_registration_must_link_both_ids():
+    signup = good_event(event_name="newsletter_registered",
+                        properties={"email": "a@example.com", "consent_email": True, "language": "en"})
+    assert validate_event(signup) == ["event: 'user_id' is a required property"]
+    assert validate_event({**signup, "user_id": "USR00001"}) == []

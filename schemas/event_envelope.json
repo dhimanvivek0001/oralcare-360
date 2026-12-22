@@ -1,18 +1,88 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["event_id", "event_name", "event_timestamp", "market", "source", "properties"],
+  "required": [
+    "event_id",
+    "event_name",
+    "event_timestamp",
+    "market",
+    "source",
+    "properties"
+  ],
   "properties": {
-    "event_id":        {"type": "string", "pattern": "^evt_[A-Za-z0-9]+$"},
-    "event_name":      {"enum": ["page_viewed", "product_viewed", "guide_downloaded", "newsletter_registered",
-                                 "consent_updated", "app_opened", "sample_requested", "order_completed"]},
-    "anonymous_id":    {"type": "string"},
-    "user_id":         {"type": "string"},
-    "event_timestamp": {"type": "string", "format": "date-time"},
-    "market":          {"enum": ["IE", "UK", "DE"]},
-    "source":          {"enum": ["web", "app", "dental_portal", "crm"]},
-    "properties":      {"type": "object"}
+    "event_id": {
+      "type": "string",
+      "pattern": "^evt_[A-Za-z0-9]+$"
+    },
+    "event_name": {
+      "enum": [
+        "page_viewed",
+        "product_viewed",
+        "guide_downloaded",
+        "newsletter_registered",
+        "consent_updated",
+        "app_opened",
+        "sample_requested",
+        "order_completed"
+      ]
+    },
+    "anonymous_id": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "market": {
+      "enum": [
+        "IE",
+        "UK",
+        "DE"
+      ]
+    },
+    "source": {
+      "enum": [
+        "web",
+        "app",
+        "dental_portal",
+        "crm"
+      ]
+    },
+    "properties": {
+      "type": "object"
+    }
   },
-  "anyOf": [{"required": ["anonymous_id"]}, {"required": ["user_id"]}],
-  "additionalProperties": false
+  "anyOf": [
+    {
+      "required": [
+        "anonymous_id"
+      ]
+    },
+    {
+      "required": [
+        "user_id"
+      ]
+    }
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "newsletter_registered"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "anonymous_id",
+          "user_id"
+        ]
+      }
+    }
+  ]
 }

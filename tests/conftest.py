@@ -16,7 +16,8 @@ import api
 @pytest.fixture
 def client():
     """A fake browser that calls the API without starting a server."""
-    return TestClient(api.app)
+    with TestClient(api.app) as c:     # 'with' runs app startup, which opens the DB pool
+        yield c
 
 
 @pytest.fixture(autouse=True)
