@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: audience_members
+    description: Every customer who matched an audience rule, and whether consent lets us contact them.
+    columns:
+      - name: audience_name
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['oral_care_education', 'product_interest', 're_engagement']
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('customers')
+                field: customer_id
