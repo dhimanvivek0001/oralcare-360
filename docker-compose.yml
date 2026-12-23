@@ -23,5 +23,17 @@ services:
       - postgres
     profiles: ["tools"]
 
+  console:
+    build: ./console
+    container_name: oralcare_console
+    environment:
+      DATABASE_URL: postgresql://oralcare:oralcare_dev@postgres:5432/oralcare
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./console:/app          # edit app.py on your laptop -> the page updates automatically
+    depends_on:
+      - postgres
+
 volumes:
   pgdata:
