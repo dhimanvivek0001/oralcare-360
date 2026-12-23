@@ -1,0 +1,13 @@
+{
+  "frequency_cap_days": 7,
+  "holdout_percent": 10,
+  "max_send_attempts": 3,
+  "journeys": [
+    {"name": "product_interest", "priority": 1, "audience": "product_interest",
+     "subject": {"en": "Still thinking about {p}?", "de": "Noch unentschlossen bei {p}?"}},
+    {"name": "oral_care_education", "priority": 2, "audience": "oral_care_education",
+     "subject": {"en": "Your {p} guide: 3 tips from our dentists", "de": "Ihr {p}-Ratgeber: 3 Tipps unserer Zahnaerzte"}},
+    {"name": "re_engagement", "priority": 3, "audience": "re_engagement",
+     "subject": {"en": "We miss your smile", "de": "Wir vermissen Ihr Laecheln"}}
+  ]
+}
