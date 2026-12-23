@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: consent_history
+    description: Append-only audit trail of every consent decision tied to a known customer.
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('customers')
+                field: customer_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['granted', 'withdrawn']
+      - name: event_id
+        tests: [unique, not_null]
+
+  - name: consent_current
+    description: Latest consent status per customer and purpose.
+    columns:
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['granted', 'withdrawn']
+
+  - name: email_eligibility
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: is_emailable
+        tests: [not_null]
