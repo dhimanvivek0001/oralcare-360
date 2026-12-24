@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+jsonschema
+rfc3339-validator
+psycopg[binary]
+psycopg_pool
+pytest

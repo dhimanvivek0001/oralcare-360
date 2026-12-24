@@ -1,0 +1,73 @@
+# Runs on every push: builds the whole platform from an EMPTY database and checks everything.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: oralcare
+          POSTGRES_PASSWORD: oralcare_dev
+          POSTGRES_DB: oralcare
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U oralcare" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: oralcare_dev
+      DBT_HOST: localhost
+      DBT_PORT: "5433"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install "dbt-core==1.12.8" "dbt-postgres==1.11.0"
+
+      - name: Create schema from migrations (main + test database)
+        run: |
+          for f in sql/*.sql; do psql -h localhost -p 5433 -U oralcare -d oralcare -v ON_ERROR_STOP=1 -q -f "$f"; done
+          psql -h localhost -p 5433 -U oralcare -d oralcare -c "CREATE DATABASE oralcare_test"
+          for f in sql/*.sql; do psql -h localhost -p 5433 -U oralcare -d oralcare_test -v ON_ERROR_STOP=1 -q -f "$f"; done
+
+      - name: Unit + API tests (pytest)
+        run: pytest -q
+
+      - name: Load data through the real API (incl. 10k-event load test)
+        run: |
+          uvicorn api:app --port 8000 --log-level warning &
+          sleep 5
+          python load_events.py
+          python simulate_traffic.py
+          python simulate_registrations.py
+
+      - name: dbt build (models + data tests)
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+
+      - name: Journeys + audit checks
+        run: |
+          uvicorn mock_esp:app --port 8001 --log-level warning &
+          sleep 3
+          python journey_engine.py 2026-12-22
+          python journey_engine.py 2026-12-22
+          problems=$(psql -h localhost -p 5433 -U oralcare -d oralcare -tAc "
+            SELECT (SELECT count(*) FROM journey_enrolments j JOIN analytics.email_eligibility e USING (customer_id)
+                    WHERE j.decision IN ('enrolled','holdout') AND NOT e.is_emailable)
+                 + (SELECT count(*) FROM (SELECT customer_id, run_date FROM journey_enrolments WHERE decision='enrolled'
+                    GROUP BY 1,2 HAVING count(*) > 1) x)
+                 + (SELECT count(*) FROM journey_enrolments e WHERE e.decision='enrolled' AND NOT EXISTS
+                    (SELECT 1 FROM activation_logs a WHERE a.enrolment_id=e.id AND a.outcome IN ('delivered','failed')))")
+          echo "journey audit problems: $problems"
+          test "$problems" -eq 0
