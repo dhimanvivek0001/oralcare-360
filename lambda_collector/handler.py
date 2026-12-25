@@ -1,39 +1,10 @@
-import hashlib, json, os, re
+import hashlib, json, os
 from datetime import datetime, timezone
 import boto3
+from validator import validate_event
 
 s3 = boto3.client("s3")
 BUCKET = os.environ["BUCKET"]
-
-REQUIRED = ["event_id", "event_name", "event_timestamp", "market", "source", "properties"]
-EVENTS = {"page_viewed", "product_viewed", "guide_downloaded", "sample_requested",
-          "newsletter_registered", "consent_updated", "order_completed", "app_opened"}
-MARKETS = {"IE", "UK", "DE"}
-SOURCES = {"web", "app", "dental_portal", "crm"}
-EVENT_ID = re.compile(r"^evt_[A-Za-z0-9]+$")
-
-
-def validate(e):
-    errors = [f"{f}: missing" for f in REQUIRED if f not in e]
-    if errors:
-        return errors
-    if not EVENT_ID.match(str(e["event_id"])):
-        errors.append("event_id: must look like evt_123")
-    if e["event_name"] not in EVENTS:
-        errors.append(f"event_name: unknown '{e['event_name']}'")
-    if e["market"] not in MARKETS:
-        errors.append(f"market: '{e['market']}' is not IE, UK or DE")
-    if e["source"] not in SOURCES:
-        errors.append(f"source: unknown '{e['source']}'")
-    if not (e.get("anonymous_id") or e.get("user_id")):
-        errors.append("event: missing anonymous_id or user_id")
-    try:
-        datetime.fromisoformat(str(e["event_timestamp"]).replace("Z", "+00:00"))
-    except ValueError:
-        errors.append("event_timestamp: not an ISO 8601 date-time")
-    if not isinstance(e["properties"], dict):
-        errors.append("properties: must be an object")
-    return errors
 
 
 def respond(code, body):
@@ -64,7 +35,7 @@ def lambda_handler(event, context):
         e = raw
     if not isinstance(e, dict):
         return quarantine(json.dumps(e), ["body must be a JSON object"])
-    errors = validate(e)
+    errors = validate_event(e)
     if errors:
         return quarantine(json.dumps(e, sort_keys=True), errors)
     day = str(e["event_timestamp"])[:10]

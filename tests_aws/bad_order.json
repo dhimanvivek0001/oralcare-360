@@ -1,0 +1,1 @@
+{"event_id": "evt_lambda003", "event_name": "order_completed", "user_id": "USR00001", "event_timestamp": "2026-12-24T11:00:00Z", "market": "IE", "source": "web", "properties": {"order_id": "ORD1", "order_value": 25.0, "currency": "USD", "items": [{"product_id": "P0001", "quantity": 0}]}}
