@@ -1,0 +1,5 @@
+{"Version": "2012-10-17", "Statement": [
+  {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::oralcare360-lake-vivek-2412/raw/*"},
+  {"Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::oralcare360-lake-vivek-2412",
+   "Condition": {"StringLike": {"s3:prefix": ["raw/*"]}}}
+]}
