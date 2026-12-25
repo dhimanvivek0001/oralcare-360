@@ -6,3 +6,4 @@ rfc3339-validator
 psycopg[binary]
 psycopg_pool
 pytest
+boto3
