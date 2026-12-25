@@ -1,0 +1,1 @@
+{"event_id": "evt_lambda001", "event_name": "product_viewed", "anonymous_id": "anon_l1", "event_timestamp": "2026-12-24T10:00:00Z", "market": "IE", "source": "web", "properties": {"product_id": "P0001", "product_category": "sensitivity_toothpaste"}}
