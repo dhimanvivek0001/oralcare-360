@@ -35,5 +35,17 @@ services:
     depends_on:
       - postgres
 
+  airflow:
+    image: apache/airflow:3.4.1
+    container_name: oralcare_airflow
+    command: standalone
+    ports:
+      - "8090:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+    profiles: ["airflow"]
+
 volumes:
   pgdata:
